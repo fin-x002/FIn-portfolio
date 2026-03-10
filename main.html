@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIN — Cybersecurity</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050709;
+  --bg2: #080b0f;
+  --card: #0a0e14;
+  --border: #111820;
+  --border2: #1a2535;
+  --red: #ff2244;
+  --red2: #ff4466;
+  --red-glow: rgba(255,34,68,0.15);
+  --cyan: #00e5ff;
+  --cyan-dim: rgba(0,229,255,0.08);
+  --text: #d0dce8;
+  --muted: #3a5070;
+  --bright: #e8f4ff;
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Bebas Neue', sans-serif;
+  --body: 'Syne', sans-serif;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Custom cursor */
+#cursor {
+  position: fixed;
+  width: 12px; height: 12px;
+  background: var(--red);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: screen;
+}
+#cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(255,34,68,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.15s ease, width 0.3s, height 0.3s;
+}
+
+/* Scanlines */
+body::after {
+  content:'';
+  position:fixed;
+  inset:0;
+  background: repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.06) 3px,rgba(0,0,0,0.06) 4px);
+  pointer-events:none;
+  z-index:9000;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 8000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 50px;
+  background: linear-gradient(to bottom, rgba(5,7,9,0.95), transparent);
+  backdrop-filter: blur(10px);
+}
+
+.nav-logo {
+  font-family: var(--display);
+  font-size: 28px;
+  color: var(--bright);
+  letter-spacing: 4px;
+  text-decoration: none;
+}
+.nav-logo span { color: var(--red); }
+
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--red); }
+
+.nav-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: #00ff88;
+  letter-spacing: 1px;
+}
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #00ff88;
+  box-shadow: 0 0 8px #00ff88;
+  animation: blink 2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* HERO */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 0 50px;
+}
+
+/* Animated grid bg */
+.grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,34,68,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,34,68,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridDrift 30s linear infinite;
+}
+@keyframes gridDrift {
+  0%{transform:translateY(0)} 100%{transform:translateY(60px)}
+}
+
+.hero-orb {
+  position: absolute;
+  right: -100px; top: 50%;
+  transform: translateY(-50%);
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(255,34,68,0.08) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 800px;
+}
+
+.hero-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--red);
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: fadeUp 0.6s ease 0.3s forwards;
+}
+
+.hero-name {
+  font-family: var(--display);
+  font-size: clamp(80px, 14vw, 160px);
+  line-height: 0.9;
+  color: var(--bright);
+  letter-spacing: 6px;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 0.5s forwards;
+}
+
+.hero-name .red { color: var(--red); text-shadow: 0 0 40px rgba(255,34,68,0.5); }
+
+.hero-title {
+  font-family: var(--mono);
+  font-size: clamp(13px, 2vw, 17px);
+  color: var(--cyan);
+  letter-spacing: 3px;
+  margin-top: 16px;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 0.7s forwards;
+}
+
+.hero-desc {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-top: 24px;
+  max-width: 520px;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 0.9s forwards;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 16px;
+  margin-top: 40px;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 1.1s forwards;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 32px;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: none;
+  cursor: none;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.btn-primary:hover {
+  background: var(--red2);
+  box-shadow: 0 0 30px rgba(255,34,68,0.4);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 30px;
+  border: 1px solid var(--border2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-secondary:hover { border-color: var(--red); color: var(--red); }
+
+.hero-scroll {
+  position: absolute;
+  bottom: 40px; left: 50px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 3px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 1.4s forwards;
+}
+.scroll-line {
+  width: 40px; height: 1px;
+  background: var(--muted);
+  animation: scanRight 2s ease-in-out infinite;
+}
+@keyframes scanRight { 0%,100%{width:20px;opacity:0.4} 50%{width:50px;opacity:1} }
+
+/* FLOATING STATS */
+.hero-stats {
+  position: absolute;
+  right: 60px; bottom: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  opacity: 0;
+  animation: fadeUp 0.7s ease 1.3s forwards;
+}
+.stat-item {
+  text-align: right;
+  border-right: 2px solid var(--border2);
+  padding-right: 16px;
+}
+.stat-item .num {
+  font-family: var(--display);
+  font-size: 36px;
+  color: var(--bright);
+  line-height: 1;
+}
+.stat-item .num span { color: var(--red); }
+.stat-item .lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+/* SECTIONS COMMON */
+section {
+  padding: 120px 50px;
+  position: relative;
+}
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--red);
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-label::before {
+  content:'';
+  width: 30px; height: 1px;
+  background: var(--red);
+}
+
+.section-title {
+  font-family: var(--display);
+  font-size: clamp(42px, 6vw, 72px);
+  color: var(--bright);
+  letter-spacing: 3px;
+  line-height: 1;
+  margin-bottom: 60px;
+}
+.section-title span { color: var(--red); }
+
+/* ABOUT */
+#about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+@media(max-width:768px){
+  #about { grid-template-columns:1fr; gap:40px; }
+  nav { padding:16px 24px; }
+  .nav-links { display:none; }
+  section { padding:80px 24px; }
+  #hero { padding:0 24px; }
+  .hero-stats { display:none; }
+}
+
+.about-text p {
+  font-size: 16px;
+  line-height: 1.9;
+  color: #6a8aaa;
+  margin-bottom: 20px;
+}
+.about-text p strong { color: var(--text); font-weight: 700; }
+
+.about-terminal {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.terminal-bar {
+  background: #0f151e;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.t-dot { width:10px; height:10px; border-radius:50%; }
+.terminal-body {
+  padding: 24px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 2;
+}
+.t-line { display: block; }
+.t-prompt { color: var(--red); }
+.t-cmd { color: var(--cyan); }
+.t-out { color: #4a7a5a; }
+.t-val { color: var(--text); }
+.t-key { color: #8899bb; }
+.cursor-blink {
+  display: inline-block;
+  width: 8px; height: 14px;
+  background: var(--cyan);
+  vertical-align: middle;
+  animation: blink 1s infinite;
+}
+
+/* SKILLS */
+#skills { background: var(--bg2); }
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.skill-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+.skill-card::before {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:1px;
+  background: linear-gradient(90deg, var(--red), transparent);
+  opacity:0;
+  transition: opacity 0.3s;
+}
+.skill-card:hover { border-color: var(--border2); transform: translateY(-4px); }
+.skill-card:hover::before { opacity:1; }
+
+.skill-icon {
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+.skill-name {
+  font-family: var(--display);
+  font-size: 22px;
+  color: var(--bright);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.skill-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  letter-spacing: 1px;
+  transition: all 0.2s;
+}
+.skill-card:hover .tag { border-color: rgba(255,34,68,0.3); color: var(--text); }
+
+/* PROJECTS */
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 24px;
+}
+
+.project-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.3s;
+}
+.project-card:hover { border-color: rgba(255,34,68,0.4); }
+
+.project-header {
+  padding: 24px 24px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.project-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--red);
+  letter-spacing: 2px;
+}
+.project-type {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+.project-title {
+  font-family: var(--display);
+  font-size: 26px;
+  color: var(--bright);
+  letter-spacing: 2px;
+  padding: 14px 24px 10px;
+}
+.project-desc {
+  padding: 0 24px 20px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.project-footer {
+  border-top: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.project-stack {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stack-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--cyan);
+  opacity: 0.7;
+}
+.project-link {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--red);
+  text-decoration: none;
+  letter-spacing: 1px;
+  transition: opacity 0.2s;
+}
+.project-link:hover { opacity: 0.7; }
+
+/* CERTIFICATIONS */
+#certs { background: var(--bg2); }
+
+.certs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 800px;
+}
+
+.cert-item {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 28px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  transition: background 0.2s;
+}
+.cert-item:hover { background: #0d1520; }
+.cert-year {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--red);
+  min-width: 50px;
+  letter-spacing: 1px;
+}
+.cert-name {
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bright);
+  flex: 1;
+}
+.cert-org {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+.cert-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 3px 10px;
+  background: rgba(255,34,68,0.1);
+  border: 1px solid rgba(255,34,68,0.2);
+  color: var(--red);
+  letter-spacing: 1px;
+}
+
+/* CTF / ACHIEVEMENTS */
+.ctf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.ctf-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 24px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+.ctf-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, var(--red-glow), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.ctf-card:hover { border-color: rgba(255,34,68,0.3); }
+.ctf-card:hover::after { opacity: 1; }
+.ctf-icon { font-size: 30px; margin-bottom: 12px; }
+.ctf-num {
+  font-family: var(--display);
+  font-size: 40px;
+  color: var(--red);
+  line-height: 1;
+}
+.ctf-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+/* CONTACT */
+#contact {
+  background: var(--bg);
+  text-align: center;
+  padding: 120px 50px;
+}
+
+.contact-email {
+  font-family: var(--display);
+  font-size: clamp(28px, 5vw, 56px);
+  color: var(--bright);
+  letter-spacing: 4px;
+  margin: 40px 0;
+  display: block;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.contact-email:hover { color: var(--red); text-shadow: 0 0 40px rgba(255,34,68,0.3); }
+
+.social-row {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 40px;
+}
+
+.social-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+  transition: all 0.2s;
+}
+.social-link:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* FOOTER */
+footer {
+  padding: 30px 50px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.footer-brand {
+  font-family: var(--display);
+  font-size: 20px;
+  color: var(--muted);
+  letter-spacing: 4px;
+}
+.footer-brand span { color: var(--red); }
+.footer-copy {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(24px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Glitch effect on hover for FIN title */
+.glitch {
+  position: relative;
+}
+.glitch:hover::before,
+.glitch:hover::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  font-family: var(--display);
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: var(--red);
+  opacity: 0.6;
+}
+.glitch:hover::before {
+  animation: glitch1 0.3s infinite;
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 0 40%);
+  transform: translate(-3px, 0);
+}
+.glitch:hover::after {
+  animation: glitch2 0.3s infinite;
+  clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+  transform: translate(3px, 0);
+  color: var(--cyan);
+}
+@keyframes glitch1 {
+  0%,100%{transform:translate(-3px,0)} 50%{transform:translate(3px,-2px)}
+}
+@keyframes glitch2 {
+  0%,100%{transform:translate(3px,0)} 50%{transform:translate(-3px,2px)}
+}
+
+/* divider */
+.div-line {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2), transparent);
+  margin: 0;
+}
+
+/* Noise overlay */
+.noise {
+  position: fixed;
+  inset: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 8999;
+}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">F<span>I</span>N</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#certs">Certs</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    AVAILABLE FOR HIRE
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-orb"></div>
+  <div class="hero-content">
+    <div class="hero-tag">// Cybersecurity Specialist</div>
+    <div class="hero-name glitch" data-text="FIN">F<span class="red">I</span>N</div>
+    <div class="hero-title">Cyber Security Analyst | Bug Hunter | Web Application Pentester | Web3 Security Researcher</div>
+    <p class="hero-desc">
+      Breaking systems before the bad guys do. Specialized in Web3 security, penetration testing, and vulnerability research. <strong style="color:var(--text)">Finding what others miss.</strong>
+    </p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">⬡ VIEW WORK</a>
+      <a href="#contact" class="btn-secondary">⬡ HIRE ME</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="num">50<span>+</span></div>
+      <div class="lbl">Bugs Found</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">20<span>+</span></div>
+      <div class="lbl">CTF Wins</div>
+    </div>
+    <div class="stat-item">
+      <div class="num">10<span>+</span></div>
+      <div class="lbl">Audits Done</div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    SCROLL TO EXPLORE
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left reveal">
+    <div class="section-label">01 — About</div>
+    <h2 class="section-title">WHO IS<br><span>FIN</span></h2>
+    <div class="about-text">
+      <p>I'm <strong>FIN</strong> — a cybersecurity researcher and ethical hacker with a passion for breaking things apart to understand how they work. My focus spans Web3 smart contract auditing, penetration testing, and vulnerability research.</p>
+      <p>With deep expertise in the Ethereum ecosystem and modern attack vectors, I help protocols and organizations secure their digital assets <strong>before</strong> malicious actors find the gaps.</p>
+      <p>When I'm not hunting bugs, I'm studying DeFi protocol mechanics, competing in CTF competitions, or contributing to the security community.</p>
+    </div>
+  </div>
+  <div class="about-terminal reveal">
+    <div class="terminal-bar">
+      <div class="t-dot" style="background:#ff5f57"></div>
+      <div class="t-dot" style="background:#febc2e"></div>
+      <div class="t-dot" style="background:#28c840"></div>
+      <span style="font-family:var(--mono);font-size:11px;color:#3a5070;margin-left:8px">fin@kali:~</span>
+    </div>
+    <div class="terminal-body">
+      <span class="t-line"><span class="t-prompt">fin@kali</span>:<span class="t-cmd">~</span>$ whoami --details</span>
+      <span class="t-line">&nbsp;</span>
+      <span class="t-line"><span class="t-out">{</span></span>
+      <span class="t-line">&nbsp;&nbsp;<span class="t-key">"name"</span>: <span class="t-val">"FIN"</span>,</span>
+      <span class="t-line">&nbsp;&nbsp;<span class="t-key">"role"</span>: <span class="t-val">"Cybersecurity Researcher"</span>,</span>
+      <span class="t-line">&nbsp;&nbsp;<span class="t-key">"focus"</span>: [<span class="t-val">"Web3"</span>, <span class="t-val">"PenTest"</span>, <span class="t-val">"BugHunter"</span>],</span>
+      <span class="t-line">&nbsp;&nbsp;<span class="t-key">"tools"</span>: [<span class="t-val">"Foundry"</span>, <span class="t-val">"Burp Suite"</span>, <span class="t-val">"Nmap"</span>],</span>
+      <span class="t-line">&nbsp;&nbsp;<span class="t-key">"os"</span>: <span class="t-val">"Kali Linux"</span>,</span>
+      <span class="t-line">&nbsp;&nbsp;<span class="t-key">"status"</span>: <span style="color:#00ff88">"available"</span></span>
+      <span class="t-line"><span class="t-out">}</span></span>
+      <span class="t-line">&nbsp;</span>
+      <span class="t-line"><span class="t-prompt">fin@kali</span>:<span class="t-cmd">~</span>$ <span class="cursor-blink"></span></span>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label reveal">02 — Arsenal</div>
+  <h2 class="section-title reveal">SKILL<span>SET</span></h2>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-icon">🔗</div>
+      <div class="skill-name">SMART CONTRACT AUDIT</div>
+      <div class="skill-desc">Deep analysis of Solidity/Vyper code for vulnerabilities. Reentrancy, flash loan attacks, oracle manipulation, access control flaws and more.</div>
+      <div class="skill-tags">
+        <span class="tag">Solidity</span>
+        <span class="tag">Foundry</span>
+        <span class="tag">Hardhat</span>
+        <span class="tag">Slither</span>
+        <span class="tag">Echidna</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">💀</div>
+      <div class="skill-name">PENETRATION TESTING</div>
+      <div class="skill-desc"> web app, and API penetration testing. Identifying and exploiting vulnerabilities across complex infrastructure before adversaries do.</div>
+      <div class="skill-tags">
+        <span class="tag">Burp Suite</span>
+        <span class="tag">Metasploit</span>
+        <span class="tag">Nmap</span>
+        <span class="tag">Nessus</span>
+        <span class="tag">OWASP</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🏆</div>
+      <div class="skill-name">BUG HUNTING</div>
+      <div class="skill-desc">Active researcher on Immunefi, HackerOne, and Bugcrowd. Specialized in high-impact Web3 and Web2 vulnerabilities with responsible disclosure.</div>
+      <div class="skill-tags">
+        <span class="tag">Immunefi</span>
+        <span class="tag">HackerOne</span>
+        <span class="tag">Code4rena</span>
+        <span class="tag">Sherlock</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🌐</div>
+      <div class="skill-name">WEB3 SECURITY RESEARCHER</div>
+      <div class="skill-desc">DeFi protocol security, EVM internals, cross-chain bridge vulnerabilities, MEV exploitation, and Layer 2 security research.</div>
+      <div class="skill-tags">
+        <span class="tag">EVM</span>
+        <span class="tag">DeFi</span>
+        <span class="tag">MEV</span>
+        <span class="tag">Bridges</span>
+        <span class="tag">zkProofs</span>
+      </div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🛡️</div>
+      <div class="skill-name">Web Application Pentester</div>
+      <div class="skill-desc">Original vulnerability research, CVE reporting, zero-day discovery, and technical write-ups. Contributing to the open-source security community.</div>
+      <div class="skill-tags">
+        <span class="tag">CVE</span>
+        <span class="tag">0-Day</span>
+        <span class="tag">Write-ups</span>
+        <span class="tag">CTF</span>
+        <span class="tag">OSINT</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label reveal">03 — Work</div>
+  <h2 class="section-title reveal">SELECTED<br><span>PROJECTS</span></h2>
+  <div class="projects-grid">
+    <div class="project-card reveal">
+      <div class="project-header">
+        <span class="project-num">PROJECT_01</span>
+        <span class="project-type">SMART CONTRACT AUDIT</span>
+      </div>
+      <div class="project-title">DEFI PROTOCOL AUDIT</div>
+      <div class="project-desc">Full security audit of a decentralized lending protocol. Discovered 3 critical vulnerabilities including a flash loan reentrancy that could drain $2M+ in assets.</div>
+      <div class="project-footer">
+        <div class="project-stack">
+          <span class="stack-tag">Solidity</span>
+          <span class="stack-tag">Foundry</span>
+          <span class="stack-tag">Slither</span>
+        </div>
+        <a href="#" class="project-link">VIEW REPORT →</a>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-header">
+        <span class="project-num">PROJECT_02</span>
+        <span class="project-type">BUG BOUNTY</span>
+      </div>
+      <div class="project-title">IMMUNEFI $25K BOUNTY</div>
+      <div class="project-desc">Discovered a critical oracle price manipulation vulnerability in a top-10 DeFi protocol. Responsible disclosure led to a $25,000 bounty payout and protocol patch.</div>
+      <div class="project-footer">
+        <div class="project-stack">
+          <span class="stack-tag">EVM</span>
+          <span class="stack-tag">Chainlink</span>
+          <span class="stack-tag">TWAP</span>
+        </div>
+        <a href="#" class="project-link">WRITE-UP →</a>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-header">
+        <span class="project-num">PROJECT_03</span>
+        <span class="project-type">CTF</span>
+      </div>
+      <div class="project-title">ETHERNAUT MASTER</div>
+      <div class="project-desc">Completed all Ethernaut challenges with detailed write-ups. Developed custom exploit contracts for advanced challenges including Alien Codex and Puzzle Wallet.</div>
+      <div class="project-footer">
+        <div class="project-stack">
+          <span class="stack-tag">Solidity</span>
+          <span class="stack-tag">Assembly</span>
+          <span class="stack-tag">Web3.js</span>
+        </div>
+        <a href="#" class="project-link">SOLUTIONS →</a>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-header">
+        <span class="project-num">PROJECT_04</span>
+        <span class="project-type">PENETRATION TEST</span>
+      </div>
+      <div class="project-title">CORPORATE PENTEST</div>
+      <div class="project-desc">Red team engagement for a fintech company. Achieved full network compromise via spear phishing + lateral movement, exposing critical gaps in their security posture.</div>
+      <div class="project-footer">
+        <div class="project-stack">
+          <span class="stack-tag">Metasploit</span>
+          <span class="stack-tag">Cobalt Strike</span>
+          <span class="stack-tag">OSINT</span>
+        </div>
+        <a href="#" class="project-link">CASE STUDY →</a>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-header">
+        <span class="project-num">PROJECT_05</span>
+        <span class="project-type">TOOL</span>
+      </div>
+      <div class="project-title">ASCENSION FUZZER</div>
+      <div class="project-desc">Custom smart contract fuzzing tool built on Foundry. Designed for invariant testing of DeFi protocols with automated attack vector generation.</div>
+      <div class="project-footer">
+        <div class="project-stack">
+          <span class="stack-tag">Rust</span>
+          <span class="stack-tag">Foundry</span>
+          <span class="stack-tag">Python</span>
+        </div>
+        <a href="#" class="project-link">GITHUB →</a>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-header">
+        <span class="project-num">PROJECT_06</span>
+        <span class="project-type">RESEARCH</span>
+      </div>
+      <div class="project-title">CROSS-CHAIN BRIDGE VULN</div>
+      <div class="project-desc">Original research on signature replay vulnerabilities in cross-chain bridge architectures. Presented at local security meetup, leading to patches in 2 protocols.</div>
+      <div class="project-footer">
+        <div class="project-stack">
+          <span class="stack-tag">EIP-712</span>
+          <span class="stack-tag">L2</span>
+          <span class="stack-tag">Bridges</span>
+        </div>
+        <a href="#" class="project-link">PAPER →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- CERTS -->
+<section id="certs">
+  <div class="section-label reveal">04 — Credentials</div>
+  <h2 class="section-title reveal">CERTIFI<span>CATIONS</span></h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;flex-wrap:wrap;">
+    <div class="certs-list reveal">
+      <div class="cert-item">
+        <span class="cert-year">2025</span>
+        <span class="cert-name"> Cybersecurity Career Starter Certification (CCSC)</span>
+        <span class="cert-org">HACK & FIX</span>
+        <span class="cert-badge">ACTIVE</span>
+      </div>
+      <div class="cert-item">
+        <span class="cert-year">2025</span>
+        <span class="cert-name">Certified Cybersecurity Educator Professional (CCEP)</span>
+        <span class="cert-org">RED TEAM LEADERS</span>
+        <span class="cert-badge">ACTIVE</span>
+      </div>
+      <div class="cert-item">
+        <span class="cert-year">2023</span>
+        <span class="cert-name">Web3 Security Researcher</span>
+        <span class="cert-org">CYFRIN UPDRAFT</span>
+        <span class="cert-badge">DEACTIVE</span>
+      </div>
+      <div class="cert-item">
+        <span class="cert-year">2026</span>
+        <span class="cert-name">Certified Red Team Operations Management (CRTOM)</span>
+        <span class="cert-org">RED TEAM LEADERS</span>
+        <span class="cert-badge">ACTIVE</span>
+      </div>
+      <div class="cert-item">
+        <span class="cert-year">2026</span>
+        <span class="cert-name">Pre Security ( NEW )</span>
+        <span class="cert-org">Try Hack Me</span>
+        <span class="cert-badge">ACTIVE</span>
+      </div>
+    </div>
+
+    <div class="ctf-grid reveal" style="align-self:start;">
+      <div class="ctf-card">
+        <div class="ctf-icon">🏴</div>
+        <div class="ctf-num">20+</div>
+        <div class="ctf-label">CTF Events</div>
+      </div>
+      <div class="ctf-card">
+        <div class="ctf-icon">🐛</div>
+        <div class="ctf-num">100+</div>
+        <div class="ctf-label">Room Solve</div>
+      </div>
+      <div class="ctf-card">
+        <div class="ctf-icon">💰</div>
+        <div class="ctf-num">$50K</div>
+        <div class="ctf-label">Total Bounties</div>
+      </div>
+      <div class="ctf-card">
+        <div class="ctf-icon">📋</div>
+        <div class="ctf-num">10+</div>
+        <div class="ctf-label">Audits</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div-line"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label" style="justify-content:center;" >05 — Contact</div>
+  <h2 class="section-title" style="font-size:clamp(42px,6vw,72px)">LET'S <span>TALK</span></h2>
+  <p style="font-family:var(--mono);font-size:13px;color:var(--muted);letter-spacing:1px;max-width:500px;margin:0 auto;line-height:1.8;">
+    Got a protocol to audit? A system to test? Or just want to talk security? I'm always open to new challenges.
+  </p>
+  <a href="mailto:fin@protonmail.com" class="contact-email">fin@protonmail.com</a>
+  <div class="social-row">
+    <a href="https://github.com/fin-x002" class="social-link">⬡ GITHUB</a>
+    <a href="https://x.com/ZeniTh_0098" class="social-link">⬡ TWITTER / X</a>
+    <a href="#" class="social-link">⬡ LINKEDIN</a>
+    <a href="#" class="social-link">⬡ IMMUNEFI</a>
+    <a href="#" class="social-link">⬡ CODE4RENA</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">F<span>I</span>N</div>
+  <div class="footer-copy">© 2026 FIN — ALL SYSTEMS SECURED</div>
+  <div class="footer-copy" style="color:var(--red)">⬡ AVAILABLE FOR HIRE</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx+'px';
+  cursor.style.top = my+'px';
+});
+
+function animateRing() {
+  rx += (mx-rx)*0.12;
+  ry += (my-ry)*0.12;
+  ring.style.left = rx+'px';
+  ring.style.top = ry+'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a,button,.skill-card,.project-card,.ctf-card,.cert-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cursor.style.width='6px';
+    cursor.style.height='6px';
+    ring.style.width='56px';
+    ring.style.height='56px';
+    ring.style.borderColor='rgba(255,34,68,0.6)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cursor.style.width='12px';
+    cursor.style.height='12px';
+    ring.style.width='36px';
+    ring.style.height='36px';
+    ring.style.borderColor='rgba(255,34,68,0.4)';
+  });
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add('visible');
+  });
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// Nav active link highlight
+window.addEventListener('scroll',()=>{
+  const sections=document.querySelectorAll('section[id]');
+  const navLinks=document.querySelectorAll('.nav-links a');
+  let current='';
+  sections.forEach(sec=>{
+    if(window.scrollY >= sec.offsetTop-200) current=sec.getAttribute('id');
+  });
+  navLinks.forEach(a=>{
+    a.style.color = a.getAttribute('href')==='#'+current ? 'var(--red)' : '';
+  });
+});
+</script>
+</body>
+</html>
